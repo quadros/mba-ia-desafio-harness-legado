@@ -11,6 +11,13 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+const MIN_NODE_MAJOR = 22
+if (Number(process.versions.node.split('.')[0]) < MIN_NODE_MAJOR) {
+  // As ferramentas (vitest, knip, depcruise) quebram com erro obscuro em Node antigo.
+  console.error(`Gates: Node ${process.versions.node} encontrado; é preciso Node ${MIN_NODE_MAJOR} ou superior (veja .nvmrc).`)
+  process.exit(1)
+}
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const OUT_DIR = path.join(ROOT, '.harness', 'gates')
 const bin = (dir, name) => path.join(ROOT, dir, 'node_modules', '.bin', name)
