@@ -22,7 +22,7 @@ const fakeAttachments = {
 const ticket = { id: 't1', customerId: 'c1' }
 
 describe('AttachmentService', () => {
-  const service = new AttachmentService(fakeAttachments, fakeTicketService(ticket))
+  const service = new AttachmentService(fakeAttachments, fakeTicketService(ticket), 'uploads-de-teste')
 
   it('exige arquivo', async () => {
     const req: any = { user: { id: 'c1', role: 'customer' } }

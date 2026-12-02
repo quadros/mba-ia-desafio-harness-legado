@@ -6,9 +6,10 @@ import { TicketService } from '../../services/ticket-service'
 import { attachmentRepository } from '../../repositories/attachment-repository'
 import { ticketRepository } from '../../repositories/ticket-repository'
 import { replyRepository } from '../../repositories/reply-repository'
+import { env } from '../../config/env'
 
 const router = Router()
-const attachmentService = new AttachmentService(attachmentRepository, new TicketService(ticketRepository, replyRepository))
+const attachmentService = new AttachmentService(attachmentRepository, new TicketService(ticketRepository, replyRepository), env.UPLOAD_DIR)
 
 router.get(
   '/:id/download',

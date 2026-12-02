@@ -9,10 +9,11 @@ import { replyRepository } from '../../repositories/reply-repository'
 import { attachmentRepository } from '../../repositories/attachment-repository'
 import { AttachmentService } from '../../services/attachment-service'
 import { userRepository } from '../../repositories/user-repository'
+import { env } from '../../config/env'
 
 const router = Router()
 const ticketService = new TicketService(ticketRepository, replyRepository)
-const attachmentService = new AttachmentService(attachmentRepository, ticketService)
+const attachmentService = new AttachmentService(attachmentRepository, ticketService, env.UPLOAD_DIR)
 const upload = multer({ storage: multer.memoryStorage() })
 
 export function toTicketJson(t: any) {

@@ -1,0 +1,13 @@
+{
+  "name": "balcao",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "up": "node scripts/harness.mjs up",
+    "down": "node scripts/harness.mjs down",
+    "status": "node scripts/harness.mjs status"
+  }
+}
