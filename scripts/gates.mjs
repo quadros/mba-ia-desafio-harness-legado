@@ -20,6 +20,19 @@ if (Number(process.versions.node.split('.')[0]) < MIN_NODE_MAJOR) {
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const OUT_DIR = path.join(ROOT, '.harness', 'gates')
+
+// Sem dependências ou sem Prisma Client gerado, as ferramentas acusam erros falsos (ex.: G1 em
+// "@prisma/client has no exported member"). Melhor parar com a instrução certa.
+const missing = [
+  ['node_modules/.bin/eslint', 'dependências da raiz'],
+  ['api/node_modules/.bin/tsc', 'dependências de api/'],
+  ['web/node_modules/.bin/tsc', 'dependências de web/'],
+  ['api/node_modules/.prisma/client/index.d.ts', 'Prisma Client gerado'],
+].filter(([file]) => !fs.existsSync(path.join(ROOT, file)))
+if (missing.length) {
+  console.error(`Gates: faltam ${missing.map(([, what]) => what).join(', ')}. Rode 'npm run setup' (ou 'npm run up') e tente de novo.`)
+  process.exit(1)
+}
 const bin = (dir, name) => path.join(ROOT, dir, 'node_modules', '.bin', name)
 const rel = (file) => path.relative(ROOT, path.resolve(ROOT, file)).split(path.sep).join('/')
 

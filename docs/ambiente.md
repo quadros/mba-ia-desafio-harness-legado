@@ -4,7 +4,8 @@ Tudo passa por `scripts/harness.mjs`, chamado pelos scripts da raiz:
 
 | Comando | O que faz |
 |---|---|
-| `npm run up` | Sobe (ou reinicia) esta cópia: dependências, Postgres, `api/.env`, Prisma Client, migrations, seed, API, worker e front. Termina com os endereços. |
+| `npm run setup` | Só prepara a cópia: dependências (`npm ci`), Prisma Client e hook do Git. Não precisa de Docker; basta para `npm run gates` e para os testes unitários. |
+| `npm run up` | Faz o setup e sobe (ou reinicia) esta cópia: Postgres, `api/.env`, migrations, seed, API, worker e front. Termina com os endereços. |
 | `npm run status` | Mostra endereços e se API, worker e front estão rodando. |
 | `npm run down` | Encerra os processos desta cópia e para o Postgres dela. Os dados ficam no volume. |
 
@@ -36,11 +37,12 @@ O `npm run up` é idempotente:
 
 ## Hook do Git
 
-O `npm run up` roda `git config core.hooksPath .githooks`. A partir daí, o `.githooks/pre-commit` roda os gates antes de cada commit. Worktrees do mesmo repositório compartilham essa configuração.
+O `npm run setup` (e, portanto, o `npm run up`) roda `git config core.hooksPath .githooks`. A partir daí, o `.githooks/pre-commit` roda os gates antes de cada commit. Worktrees do mesmo repositório compartilham essa configuração.
 
 ## Dependências e lockfiles
 
-- Instale com `npm ci` (o `npm run up` já faz). Ele respeita o lockfile como está.
+- Instale com `npm run setup` (ou `npm run up`), que usa `npm ci`. O `npm ci` respeita o lockfile como está.
+- Os gates conferem se as dependências e o Prisma Client existem; se faltar algo, param pedindo `npm run setup`, em vez de acusar erros de tipo falsos.
 - O npm 11 reescreve metadados do `package-lock.json` (ex.: acrescenta `"peer": true`) em `npm install` e `npm uninstall`, mesmo em pacotes que você não mexeu. Depois de adicionar ou remover dependência, confira o `git diff` do lockfile e deixe só o que é da mudança.
 - O npm 11 também não roda scripts de instalação sem aprovação. Por isso o `npm run up` roda `prisma generate` explicitamente, em vez de depender do `postinstall` do `@prisma/client`.
 

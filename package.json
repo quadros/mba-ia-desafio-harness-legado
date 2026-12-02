@@ -9,7 +9,8 @@
     "up": "node scripts/harness.mjs up",
     "down": "node scripts/harness.mjs down",
     "status": "node scripts/harness.mjs status",
-    "gates": "node scripts/gates.mjs"
+    "gates": "node scripts/gates.mjs",
+    "setup": "node scripts/harness.mjs setup"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

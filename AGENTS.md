@@ -4,7 +4,8 @@ Central de chamados: API (Express + Prisma + Postgres), worker de triagem por IA
 Este arquivo é o índice. O detalhe está em `docs/`.
 
 ## Ambiente (Node 22+ e Docker)
-- Subir esta cópia: `npm run up`. Instala, sobe o Postgres, migra, roda a seed e sobe API, worker e front. Pode repetir sem derrubar.
+- Cópia nova (clone ou worktree): o primeiro comando é `npm run setup` (dependências, Prisma Client e hook; não precisa de Docker) ou `npm run up`. Sem isso, testes e gates não rodam.
+- Subir esta cópia: `npm run up`. Faz o setup, sobe o Postgres, migra, roda a seed e sobe API, worker e front. Pode repetir sem derrubar.
 - Ver endereços e processos: `npm run status`. Derrubar só esta cópia: `npm run down`.
 - Cada worktree tem portas, banco, pasta de anexos e worker próprios. Os endereços saem no `npm run up`; os logs ficam em `.harness/logs/`.
 - Não fixe porta nem mate processo por porta: o `npm run up` escolhe portas livres e reinicia o que é desta cópia. Detalhe: `docs/ambiente.md`.
@@ -35,7 +36,7 @@ Este arquivo é o índice. O detalhe está em `docs/`.
 - Detalhe e exemplos: `docs/arquitetura.md` e `docs/gates.md`.
 
 ## Dependências
-- O `npm run up` instala com `npm ci`, respeitando os lockfiles.
+- `npm run setup` e `npm run up` instalam com `npm ci` e geram o Prisma Client. Não rode `npm ci` ou `npm install` na mão: o npm 11 pula o `postinstall` do Prisma.
 - Para tirar ou pôr dependência, confira o diff do `package-lock.json`: o npm 11 reescreve metadados de pacotes que você não mexeu (`docs/ambiente.md`).
 - Biblioteca nova em `api/` ou `web/` só com o pedido explícito de quem pediu a tarefa.
 

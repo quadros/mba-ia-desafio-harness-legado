@@ -3,7 +3,8 @@
 // Cada cópia tem as suas portas, o seu Postgres (projeto docker próprio), a sua pasta de anexos
 // e os seus processos. Tudo que a cópia gera fica em .harness/ (fora do Git).
 //
-//   node scripts/harness.mjs up       sobe (ou reinicia) API, worker, front e banco
+//   node scripts/harness.mjs setup    só dependências, Prisma Client e hook (não precisa de Docker)
+//   node scripts/harness.mjs up       setup + sobe (ou reinicia) API, worker, front e banco
 //   node scripts/harness.mjs down     derruba só o que esta cópia subiu
 //   node scripts/harness.mjs status   mostra endereços e processos
 import { spawn, spawnSync } from 'node:child_process'
@@ -83,11 +84,14 @@ function writeState(state) {
 
 // ---------- pré-requisitos ----------
 
-function checkPrereqs() {
+function checkNode() {
   const major = Number(process.versions.node.split('.')[0])
   if (major < MIN_NODE_MAJOR) {
     fail(`Node ${process.versions.node} encontrado; o Balcão precisa do Node ${MIN_NODE_MAJOR} ou superior (veja .nvmrc).`)
   }
+}
+
+function checkDocker() {
   if (run('docker', ['info'], { quiet: true, allowFail: true }).status !== 0) {
     fail('Docker não está respondendo. Abra o Docker e rode de novo.')
   }
@@ -276,8 +280,26 @@ function summary(ports) {
   ].join('\n')
 }
 
+// Deixa a cópia pronta para gates e testes unitários: dependências (npm ci), Prisma Client e hook.
+// O npm 11 não roda o postinstall do @prisma/client sem aprovação, então o generate é explícito.
+function prepare() {
+  ensureDeps(ROOT)
+  ensureDeps(API_DIR)
+  ensureDeps(WEB_DIR)
+  run('npx', ['prisma', 'generate'], { cwd: API_DIR, quiet: true })
+  // Ativa o hook de pre-commit versionado (.githooks/) nesta cópia.
+  run('git', ['config', 'core.hooksPath', '.githooks'], { quiet: true, allowFail: true })
+}
+
+async function setup() {
+  checkNode()
+  prepare()
+  log('dependências instaladas, Prisma Client gerado e hook ativo. Gates: npm run gates. Ambiente completo: npm run up')
+}
+
 async function up() {
-  checkPrereqs()
+  checkNode()
+  checkDocker()
   fs.mkdirSync(LOG_DIR, { recursive: true })
   fs.mkdirSync(UPLOAD_DIR, { recursive: true })
   const state = readState()
@@ -286,9 +308,7 @@ async function up() {
   await stopProcesses(state)
   writeState(state)
 
-  ensureDeps(ROOT)
-  ensureDeps(API_DIR)
-  ensureDeps(WEB_DIR)
+  prepare()
 
   const db = runningDbPort() ?? (await pickPort('db', state.ports.db, new Set()))
   const api = await pickPort('api', state.ports.api, new Set([db]))
@@ -300,8 +320,7 @@ async function up() {
   compose(['up', '-d', '--wait'], db, { quiet: true })
 
   writeApiEnv(state.ports)
-  log('gerando o Prisma Client, aplicando migrations e seed')
-  run('npx', ['prisma', 'generate'], { cwd: API_DIR, quiet: true })
+  log('aplicando migrations e seed')
   run('npx', ['prisma', 'migrate', 'deploy'], { cwd: API_DIR, quiet: true })
   run('npm', ['run', 'seed'], { cwd: API_DIR, quiet: true })
 
@@ -319,9 +338,6 @@ async function up() {
   await waitFor(`http://localhost:${web}/`, 'web', state.procs.web)
   await sleep(1500)
   if (!isOurs(state.procs.worker)) fail(`o worker caiu. Últimas linhas de .harness/logs/worker.log:\n${logTail('worker')}`)
-
-  // Ativa o hook de pre-commit versionado (.githooks/) nesta cópia.
-  run('git', ['config', 'core.hooksPath', '.githooks'], { quiet: true, allowFail: true })
 
   console.log(`\nBalcão no ar.\n${summary(state.ports)}\nPara derrubar: npm run down\n`)
 }
@@ -352,7 +368,7 @@ function status() {
   }
 }
 
-const commands = { up, down, status }
+const commands = { setup, up, down, status }
 const command = commands[process.argv[2]]
-if (!command) fail('uso: node scripts/harness.mjs <up|down|status>')
+if (!command) fail('uso: node scripts/harness.mjs <setup|up|down|status>')
 await command()
