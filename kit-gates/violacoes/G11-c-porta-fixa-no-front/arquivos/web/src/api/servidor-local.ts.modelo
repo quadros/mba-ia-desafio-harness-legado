@@ -1,0 +1,1 @@
+export const servidor = { host: 'api.interna', port: 4000 }

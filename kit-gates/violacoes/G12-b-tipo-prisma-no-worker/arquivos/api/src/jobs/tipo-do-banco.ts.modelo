@@ -1,0 +1,5 @@
+import type { Ticket } from '@prisma/client'
+
+export function titulo(ticket: Ticket): string {
+  return ticket.title
+}
