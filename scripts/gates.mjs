@@ -27,7 +27,7 @@ const missing = [
   ['node_modules/.bin/eslint', 'dependências da raiz'],
   ['api/node_modules/.bin/tsc', 'dependências de api/'],
   ['web/node_modules/.bin/tsc', 'dependências de web/'],
-  ['api/node_modules/.prisma/client/index.d.ts', 'Prisma Client gerado'],
+  ['api/node_modules/.prisma/client/schema.prisma', 'Prisma Client gerado'],
 ].filter(([file]) => !fs.existsSync(path.join(ROOT, file)))
 if (missing.length) {
   console.error(`Gates: faltam ${missing.map(([, what]) => what).join(', ')}. Rode 'npm run setup' (ou 'npm run up') e tente de novo.`)
